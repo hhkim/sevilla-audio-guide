@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="세비야 가이드">
+<meta name="description" content="세비야 산타크루스와 스페인 광장, 마리아 루이사 공원을 걸으며 듣는 한국어 오디오 가이드">
+<title>세비야 오디오 가이드</title>
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f5ecdc;
+    --paper: #fffaf1;
+    --ink: #231d18;
+    --ink-soft: #4a3f36;
+    --terracotta: #a84a26;
+    --terracotta-dark: #86381b;
+    --azulejo: #1f4e8c;
+    --azulejo-dark: #163a6a;
+    --ochre: #c8963e;
+    --line: #e2d3b8;
+    --legend: #7a2e5b;
+    --serif: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--sand); color: var(--ink);
+    font-family: var(--sans); font-size: 18px; line-height: 1.65;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  a { color: inherit; }
+  button { font-family: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+  /* 상단 */
+  header.hero {
+    background: var(--azulejo);
+    color: #fff;
+    padding: calc(28px + env(safe-area-inset-top)) 0 22px;
+    border-bottom: 6px solid var(--ochre);
+    position: relative;
+  }
+  header.hero::after { /* 타일 띠 */
+    content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 8px;
+    background:
+      repeating-linear-gradient(90deg, var(--azulejo) 0 14px, #fff 14px 16px, var(--terracotta) 16px 30px, #fff 30px 32px);
+    opacity: .9;
+  }
+  .eyebrow { font-size: 15px; letter-spacing: .08em; color: #f3dcae; margin: 0 0 4px; }
+  h1 { font-family: var(--serif); font-size: 32px; line-height: 1.25; margin: 0 0 8px; }
+  .hero p.sub { margin: 0; color: #e8eef7; font-size: 17px; }
+
+  .panel {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; margin: 30px 0 18px;
+  }
+  .panel h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 12px; color: var(--azulejo-dark); }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 12px;
+    font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer;
+    border: 2px solid transparent; line-height: 1.3; text-align: center;
+  }
+  .btn-blue { background: var(--azulejo); color: #fff; }
+  .btn-terra { background: var(--terracotta); color: #fff; }
+  .btn-line { background: #fff; color: var(--azulejo-dark); border-color: var(--azulejo); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .btn-row .btn { font-size: 16px; min-height: 52px; }
+  .note { font-size: 15px; color: var(--ink-soft); margin: 10px 0 0; }
+
+  .route { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+  .route li { border-top: 1px dashed var(--line); }
+  .route li:first-child { border-top: 0; }
+  .route a { display: flex; align-items: center; gap: 12px; padding: 10px 2px; text-decoration: none; font-size: 17px; }
+  .route .num {
+    flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--terracotta); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
+  }
+  .route .start .num { background: var(--ink-soft); }
+  .route .es { color: var(--ink-soft); font-size: 14px; display: block; line-height: 1.3; }
+  .route .dist { margin-left: auto; font-size: 14px; color: var(--azulejo); font-weight: 700; white-space: nowrap; }
+
+  .nearest {
+    display: none; margin-top: 12px; padding: 14px; border-radius: 12px;
+    background: #e9f0fa; border: 2px solid var(--azulejo); font-size: 17px;
+  }
+  .nearest.show { display: block; }
+  .nearest strong { color: var(--azulejo-dark); }
+
+  .tips { margin: 0; padding-left: 20px; font-size: 16px; color: var(--ink-soft); }
+  .tips li { margin: 4px 0; }
+  .voice-row { margin-top: 12px; font-size: 16px; }
+  .voice-row select {
+    width: 100%; margin-top: 6px; min-height: 48px; font-size: 16px; padding: 8px;
+    border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .warn {
+    display: none; margin: 12px 0 0; padding: 14px; border-radius: 12px;
+    background: #fbe9e1; border: 2px solid var(--terracotta); font-size: 16px;
+  }
+  .warn.show { display: block; }
+
+  /* 장소 카드 */
+  .stop {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; margin: 26px 0; scroll-margin-top: 12px;
+    box-shadow: 0 2px 0 rgba(120, 90, 50, .08);
+  }
+  .stop.is-nearest { border: 3px solid var(--azulejo); }
+  .photo { position: relative; aspect-ratio: 16 / 10; background: #d9c8a8; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge-num {
+    position: absolute; left: 12px; top: 12px; background: var(--terracotta); color: #fff;
+    font-weight: 700; font-size: 18px; border-radius: 999px; padding: 4px 14px;
+    border: 2px solid #fff;
+  }
+  .badge-near {
+    position: absolute; right: 12px; top: 12px; background: var(--azulejo); color: #fff;
+    font-weight: 700; font-size: 15px; border-radius: 999px; padding: 5px 12px; display: none;
+    border: 2px solid #fff;
+  }
+  .stop.is-nearest .badge-near { display: block; }
+  .body { padding: 18px 18px 20px; }
+  .stop h2 { font-family: var(--serif); font-size: 26px; line-height: 1.3; margin: 0; }
+  .stop .es-name { margin: 2px 0 8px; color: var(--terracotta-dark); font-size: 17px; font-weight: 600; }
+  .tagline { margin: 0 0 14px; font-size: 18px; color: var(--ink-soft); }
+  .meta { font-size: 15px; color: var(--ink-soft); margin-bottom: 12px; }
+
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .player-top { display: flex; align-items: center; gap: 14px; }
+  .play {
+    flex: 0 0 76px; width: 76px; height: 76px; border-radius: 50%;
+    background: var(--terracotta); color: #fff; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .play:active { background: var(--terracotta-dark); }
+  .play svg { width: 34px; height: 34px; }
+  .play .i-pause { display: none; }
+  .stop.playing .play .i-play { display: none; }
+  .stop.playing .play .i-pause { display: block; }
+  .ptext { flex: 1; min-width: 0; }
+  .pstate { font-weight: 700; font-size: 18px; }
+  .ptime { font-size: 16px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .bar {
+    margin-top: 14px; height: 28px; position: relative; cursor: pointer; touch-action: none;
+  }
+  .bar .track { position: absolute; left: 0; right: 0; top: 10px; height: 8px; border-radius: 4px; background: #e8dcc6; }
+  .bar .fill { position: absolute; left: 0; top: 10px; height: 8px; border-radius: 4px; background: var(--azulejo); width: 0; }
+  .bar .knob {
+    position: absolute; top: 4px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
+    background: var(--azulejo); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--azulejo); left: 0;
+  }
+  .controls { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .chip {
+    min-height: 46px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .chip.restart { flex: 1 1 auto; }
+  .speed { display: flex; gap: 6px; }
+  .speed .chip { min-width: 56px; }
+  .speed .chip[aria-pressed="true"] { background: var(--azulejo); color: #fff; border-color: var(--azulejo); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .actions .btn { font-size: 17px; min-height: 54px; }
+  .actions .next { grid-column: 1 / -1; }
+
+  .script {
+    display: none; margin-top: 14px; padding: 16px; border-radius: 12px;
+    background: #fbf5ea; border-left: 5px solid var(--ochre);
+    font-size: 19px; line-height: 1.8;
+  }
+  .script.open { display: block; }
+  .script p { margin: 0 0 14px; }
+  .script p:last-child { margin-bottom: 0; }
+  .script p.legend { border-left: 4px solid var(--legend); padding-left: 12px; margin-left: -4px; }
+  .tag-legend {
+    display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--legend);
+    border-radius: 6px; padding: 1px 8px; margin-right: 6px; vertical-align: 2px;
+  }
+
+  /* 하단 미니 플레이어 */
+  .mini {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: var(--ink); color: #fff;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: none;
+  }
+  .mini.show { display: block; }
+  .mini .wrap { display: flex; align-items: center; gap: 12px; padding: 0; }
+  .mini button.mplay {
+    flex: 0 0 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ochre); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .mini button.mplay svg { width: 26px; height: 26px; }
+  .mini .mtitle { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+  .mini .mtime { font-size: 14px; color: #d8cdbd; font-weight: 400; display: block; }
+  .mini .mbar { height: 4px; background: #5a4f45; border-radius: 2px; margin-top: 4px; }
+  .mini .mbar div { height: 4px; background: var(--ochre); width: 0; border-radius: 2px; }
+
+  footer { font-size: 13px; color: var(--ink-soft); padding: 10px 0 30px; line-height: 1.6; }
+  footer a { color: var(--azulejo-dark); }
+  footer h3 { font-size: 15px; margin: 18px 0 6px; }
+
+  @media (min-width: 560px) { h1 { font-size: 38px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">SEVILLA · AUDIO GUIDE</p>
+    <h1>세비야 오디오 가이드</h1>
+    <p class="sub">산타크루스 골목에서 스페인 광장, 마리아 루이사 공원까지<br>장소에 도착하면 재생 버튼을 눌러 주세요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel" aria-labelledby="route-h">
+    <h2 id="route-h">오늘의 경로</h2>
+    <a class="btn btn-blue" id="route-all" target="_blank" rel="noopener">🗺️ 구글 지도에서 전체 경로 보기</a>
+    <div class="btn-row" id="route-legs"></div>
+    <p class="note">구글 지도 앱은 경유지를 3곳까지만 받아서, 걸어갈 때는 두 구간으로 나눠 여는 것이 편합니다.</p>
+
+    <button class="btn btn-line" id="locate" type="button" style="margin-top:14px">📍 내 위치에서 가장 가까운 곳 찾기</button>
+    <div class="nearest" id="nearest" role="status" aria-live="polite"></div>
+
+    <ol class="route" id="route-list" style="margin-top:12px"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="tip-h">
+    <h2 id="tip-h">들으시기 전에</h2>
+    <ul class="tips">
+      <li>아이폰 옆면의 <b>무음 스위치</b>를 꺼 주세요. 무음 모드에서는 소리가 안 날 수 있어요.</li>
+      <li>듣는 동안 <b>화면을 켜 두세요.</b> 화면이 꺼지거나 다른 앱으로 가면 음성이 멈춥니다. 다시 재생을 누르면 이어서 들려 드려요.</li>
+      <li>음성이 어색하면 아래에서 다른 목소리를 골라 보세요. 아이폰 설정 › 손쉬운 사용 › 읽기 및 말하기 › 음성 › 한국어에서 '향상된' 음성을 내려받으면 더 자연스러워집니다.</li>
+    </ul>
+    <div class="voice-row" id="voice-row" hidden>
+      <label for="voice">목소리 선택</label>
+      <select id="voice"></select>
+    </div>
+    <div class="warn" id="tts-warn">이 브라우저에서는 음성 재생이 지원되지 않아요. 각 장소의 <b>대본 보기</b>를 눌러 읽어 주세요. 아이폰은 Safari로 열면 음성으로 들을 수 있습니다.</div>
+  </section>
+
+  <div id="stops"></div>
+
+  <footer>
+    <p>대본은 위키백과 등 공개 자료를 바탕으로 작성했습니다. 수소나 이야기처럼 전설로 전해지는 부분은 대본에 '전설'로 따로 표시했습니다. 박물관과 분수의 운영 여부는 현장 사정에 따라 다를 수 있습니다.</p>
+    <h3>사진 출처 (Wikimedia Commons)</h3>
+    <div id="credits"></div>
+  </footer>
+</main>
+
+<div class="mini" id="mini" aria-label="재생 중인 가이드">
+  <div class="wrap">
+    <button class="mplay" id="mini-play" type="button" aria-label="재생/일시정지"></button>
+    <a class="mtitle" id="mini-title" href="#">
+      <span id="mini-name"></span>
+      <span class="mtime" id="mini-time"></span>
+      <div class="mbar"><div id="mini-fill"></div></div>
+    </a>
+  </div>
+</div>
+
+<template id="stop-tpl">
+  <article class="stop">
+    <div class="photo">
+      <img loading="lazy" alt="">
+      <span class="badge-num"></span>
+      <span class="badge-near">📍 가장 가까운 곳</span>
+    </div>
+    <div class="body">
+      <h2 class="ko-name"></h2>
+      <p class="es-name" lang="es"></p>
+      <p class="tagline"></p>
+      <div class="meta"></div>
+
+      <div class="player">
+        <div class="player-top">
+          <button class="play" type="button" aria-label="재생">
+            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>
+          </button>
+          <div class="ptext">
+            <div class="pstate">가이드 듣기</div>
+            <div class="ptime"></div>
+          </div>
+        </div>
+        <div class="bar" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="track"></div><div class="fill"></div><div class="knob"></div>
+        </div>
+        <div class="controls">
+          <button class="chip restart" type="button">↺ 처음부터</button>
+          <div class="speed" role="group" aria-label="재생 속도">
+            <button class="chip" type="button" data-rate="0.8">0.8×</button>
+            <button class="chip" type="button" data-rate="1">1×</button>
+            <button class="chip" type="button" data-rate="1.2">1.2×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-line toggle-script" type="button" aria-expanded="false">📖 대본 보기</button>
+        <a class="btn btn-line map" target="_blank" rel="noopener">📍 지도에서 보기</a>
+        <button class="btn btn-terra next" type="button"></button>
+      </div>
+      <div class="script"></div>
+    </div>
+  </article>
+</template>
+
+<script src="guide-data.js"></script>
+<script src="audio-player.js"></script>
+<script>
+(function () {
+  "use strict";
+  var G = window.GUIDE;
+  var stops = G.stops;
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function fmt(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+  }
+  function fmtLong(sec) {
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    if (s === 60) { m++; s = 0; }
+    return "약 " + (m ? m + "분 " : "") + (s ? s + "초" : "").trim();
+  }
+  function q(s) { return encodeURIComponent(s); }
+  function placeUrl(query) { return "https://www.google.com/maps/search/?api=1&query=" + q(query); }
+  function legUrl(leg) {
+    return "https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=" + q(leg.origin) +
+      "&destination=" + q(leg.destination) + "&waypoints=" + q(leg.waypoints.join("|"));
+  }
+  function fullRouteUrl() {
+    var pts = [G.origin].concat(stops.filter(function (s) { return s.id !== 6; }).map(function (s) { return s.mapQuery; }));
+    return "https://www.google.com/maps/dir/" + pts.map(function (p) { return q(p).replace(/%20/g, "+"); }).join("/") + "/";
+  }
+
+  var STATE_TEXT = {
+    idle: "가이드 듣기", loading: "불러오는 중…", playing: "재생 중", paused: "일시정지",
+    ended: "다 들었어요 ✓", error: "재생 오류 · 다시 눌러 주세요"
+  };
+  var guide = new AudioGuide(stops, onUpdate);
+  var cards = {};
+  var rate = 1;
+  try { rate = parseFloat(localStorage.getItem("guide.rate")) || 1; } catch (e) {}
+  guide.setRate(rate);
+
+  /* ---- 경로 패널 ---- */
+  $("#route-all").href = fullRouteUrl();
+  G.legs.forEach(function (leg) {
+    var a = document.createElement("a");
+    a.className = "btn btn-line"; a.target = "_blank"; a.rel = "noopener";
+    a.href = legUrl(leg); a.textContent = leg.label;
+    $("#route-legs").appendChild(a);
+  });
+  var list = $("#route-list");
+  var startLi = document.createElement("li");
+  startLi.className = "start";
+  startLi.innerHTML = '<a target="_blank" rel="noopener"><span class="num">●</span><span>출발 · 숙소<span class="es">Puerta Catedral Suites</span></span></a>';
+  startLi.querySelector("a").href = placeUrl(G.origin);
+  list.appendChild(startLi);
+  stops.forEach(function (s) {
+    var li = document.createElement("li");
+    li.innerHTML = '<a href="#stop-' + s.id + '"><span class="num">' + s.id + '</span><span><span class="ko"></span><span class="es" lang="es"></span></span><span class="dist"></span></a>';
+    $(".ko", li).textContent = s.ko;
+    $(".es", li).textContent = s.es;
+    list.appendChild(li);
+    s._routeLi = li;
+  });
+
+  /* ---- 장소 카드 ---- */
+  var tpl = $("#stop-tpl");
+  stops.forEach(function (s, i) {
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    node.id = "stop-" + s.id;
+    var img = $(".photo img", node);
+    img.src = s.img; img.alt = s.ko + " 사진";
+    if (i === 0) img.loading = "eager";
+    $(".badge-num", node).textContent = s.id + " / " + stops.length;
+    $(".ko-name", node).textContent = s.ko;
+    $(".es-name", node).textContent = s.es;
+    $(".tagline", node).textContent = s.tagline;
+    var est = guide.estimate(s);
+    $(".meta", node).textContent = "🎧 " + fmtLong(est) + " (1배속 기준)";
+    $(".map", node).href = placeUrl(s.mapQuery);
+
+    var script = $(".script", node);
+    s.script.forEach(function (p) {
+      var el = document.createElement("p");
+      var m = p.match(/^\[([^\]]+)\]\s*/);
+      if (m) {
+        el.className = "legend";
+        var t = document.createElement("span");
+        t.className = "tag-legend"; t.textContent = m[1];
+        el.appendChild(t);
+        p = p.slice(m[0].length);
+      }
+      el.appendChild(document.createTextNode(p));
+      script.appendChild(el);
+    });
+
+    var toggleBtn = $(".toggle-script", node);
+    toggleBtn.addEventListener("click", function () {
+      var open = script.classList.toggle("open");
+      toggleBtn.setAttribute("aria-expanded", open);
+      toggleBtn.textContent = open ? "📖 대본 접기" : "📖 대본 보기";
+    });
+
+    var next = $(".next", node);
+    if (i < stops.length - 1) {
+      next.textContent = "다음 장소 → " + stops[i + 1].ko;
+      next.addEventListener("click", function () {
+        $("#stop-" + stops[i + 1].id).scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    } else {
+      next.textContent = "↑ 처음으로";
+      next.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    }
+
+    var playBtn = $(".play", node);
+    playBtn.addEventListener("click", function () {
+      if (!guide.canPlay(s)) { openScript(); return; }
+      guide.toggle(s.id);
+    });
+    $(".restart", node).addEventListener("click", function () {
+      if (!guide.canPlay(s)) { openScript(); return; }
+      guide.restart(s.id);
+    });
+    function openScript() {
+      if (!script.classList.contains("open")) toggleBtn.click();
+      script.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    Array.prototype.forEach.call(node.querySelectorAll("[data-rate]"), function (b) {
+      b.addEventListener("click", function () { setRate(parseFloat(b.dataset.rate)); });
+    });
+
+    var bar = $(".bar", node);
+    function seekFromEvent(e) {
+      var r = bar.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      return Math.max(0, Math.min(1, x / r.width));
+    }
+    bar.addEventListener("click", function (e) {
+      if (!guide.canPlay(s)) return;
+      guide.seek(s.id, seekFromEvent(e));
+    });
+
+    $("#stops").appendChild(node);
+    cards[s.id] = { node: node, est: est };
+    render(s.id, { state: "idle", fraction: 0, elapsed: 0, total: est / rate });
+  });
+
+  function setRate(r) {
+    rate = r;
+    try { localStorage.setItem("guide.rate", r); } catch (e) {}
+    guide.setRate(r);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function (b) {
+      b.setAttribute("aria-pressed", parseFloat(b.dataset.rate) === r ? "true" : "false");
+    });
+    stops.forEach(function (s) {
+      if (s.id !== guide.currentId) render(s.id, { state: "idle", fraction: 0, elapsed: 0, total: cards[s.id].est / r });
+    });
+  }
+  setRate(rate);
+
+  /* ---- 화면 갱신 ---- */
+  function render(id, st) {
+    var c = cards[id]; if (!c) return;
+    var n = c.node;
+    var playing = st.state === "playing" || st.state === "loading";
+    n.classList.toggle("playing", playing);
+    $(".pstate", n).textContent = STATE_TEXT[st.state] || "";
+    $(".ptime", n).textContent = fmt(st.elapsed) + " / " + fmt(st.total);
+    var pct = (st.fraction * 100).toFixed(1) + "%";
+    $(".fill", n).style.width = pct;
+    $(".knob", n).style.left = pct;
+    $(".bar", n).setAttribute("aria-valuenow", Math.round(st.fraction * 100));
+    $(".play", n).setAttribute("aria-label", playing ? "일시정지" : "재생");
+  }
+
+  var mini = $("#mini");
+  function onUpdate(id, st) {
+    render(id, st);
+    if (id !== guide.currentId) return;
+    var s = guide.find(id);
+    var active = st.state !== "idle";
+    mini.classList.toggle("show", active);
+    var playing = st.state === "playing" || st.state === "loading";
+    $("#mini-play").innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    $("#mini-name").textContent = s.id + ". " + s.ko;
+    $("#mini-time").textContent = (STATE_TEXT[st.state] || "") + " · " + fmt(st.elapsed) + " / " + fmt(st.total);
+    $("#mini-fill").style.width = (st.fraction * 100).toFixed(1) + "%";
+    $("#mini-title").href = "#stop-" + id;
+  }
+  $("#mini-play").addEventListener("click", function () { if (guide.currentId) guide.toggle(guide.currentId); });
+
+  /* ---- 음성 지원 / 목소리 선택 ---- */
+  if (!guide.tts.supported) {
+    $("#tts-warn").classList.add("show");
+  } else {
+    guide.tts.onVoices(function (voices, current) {
+      var sel = $("#voice");
+      if (!voices.length) { $("#voice-row").hidden = true; return; }
+      sel.innerHTML = "";
+      voices.forEach(function (v) {
+        var o = document.createElement("option");
+        o.value = v.voiceURI; o.textContent = v.name + (v.localService ? "" : " (온라인)");
+        if (current && v.voiceURI === current.voiceURI) o.selected = true;
+        sel.appendChild(o);
+      });
+      $("#voice-row").hidden = voices.length < 2;
+    });
+    $("#voice").addEventListener("change", function (e) { guide.tts.setVoice(e.target.value); });
+  }
+
+  // 화면이 가려지면 음성이 끊기므로 상태를 일시정지로 맞춘다
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && guide.engine && guide.engine.kind === "tts") guide.pauseAll();
+  });
+
+  /* ---- 가까운 장소 찾기 (선택 기능) ---- */
+  function distM(a, b, c, d) {
+    var R = 6371000, rad = Math.PI / 180;
+    var x = Math.sin((c - a) * rad / 2), y = Math.sin((d - b) * rad / 2);
+    var h = x * x + Math.cos(a * rad) * Math.cos(c * rad) * y * y;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function fmtDist(m) { return m < 1000 ? Math.round(m / 10) * 10 + "m" : (m / 1000).toFixed(1) + "km"; }
+  var nearestBox = $("#nearest");
+  $("#locate").addEventListener("click", function () {
+    var btn = this;
+    if (!navigator.geolocation) {
+      nearestBox.textContent = "이 기기에서는 위치 확인을 쓸 수 없어요. 아래 목록에서 장소를 골라 주세요.";
+      nearestBox.classList.add("show"); return;
+    }
+    btn.textContent = "📍 위치 확인 중…";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      btn.textContent = "📍 다시 찾기";
+      var la = pos.coords.latitude, lo = pos.coords.longitude;
+      var best = null;
+      stops.forEach(function (s) {
+        s._d = distM(la, lo, s.lat, s.lng);
+        $(".dist", s._routeLi).textContent = fmtDist(s._d);
+        cards[s.id].node.classList.remove("is-nearest");
+        if (!best || s._d < best._d) best = s;
+      });
+      cards[best.id].node.classList.add("is-nearest");
+      nearestBox.innerHTML = "";
+      var p = document.createElement("div");
+      if (best._d > 5000) {
+        p.innerHTML = "지금은 관광지에서 멀리 계신 것 같아요. 가장 가까운 곳은 <strong></strong>입니다.";
+      } else {
+        p.innerHTML = "가장 가까운 곳은 <strong></strong>입니다.";
+      }
+      $("strong", p).textContent = best.id + ". " + best.ko + " (약 " + fmtDist(best._d) + ")";
+      var go = document.createElement("a");
+      go.className = "btn btn-blue"; go.style.marginTop = "10px";
+      go.href = "#stop-" + best.id; go.textContent = "이 장소 가이드로 가기";
+      nearestBox.appendChild(p); nearestBox.appendChild(go);
+      nearestBox.classList.add("show");
+    }, function (err) {
+      btn.textContent = "📍 내 위치에서 가장 가까운 곳 찾기";
+      nearestBox.textContent = err.code === 1
+        ? "위치 권한이 꺼져 있어요. 괜찮아요, 아래 목록에서 장소를 직접 골라 들으시면 됩니다."
+        : "위치를 확인하지 못했어요. 잠시 후 다시 시도하거나 아래 목록에서 골라 주세요.";
+      nearestBox.classList.add("show");
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  });
+
+  /* ---- 사진 출처 ---- */
+  var cr = $("#credits");
+  G.credits.forEach(function (c, i) {
+    var d = document.createElement("div");
+    var a = document.createElement("a");
+    a.href = c.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = (i + 1) + ". " + stops[i].ko;
+    d.appendChild(a);
+    d.appendChild(document.createTextNode(" — " + c.artist + ", " + c.license));
+    cr.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>
