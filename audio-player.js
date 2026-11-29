@@ -270,11 +270,13 @@
     return this.stops.filter(function (s) { return s.id === id; })[0];
   };
   AudioGuide.prototype.canPlay = function (stop) {
-    return !!stop.audio || this.tts.supported;
+    return this.usesMp3(stop) || this.tts.supported;
   };
   AudioGuide.prototype.estimate = function (stop) {
+    if (stop.audio && stop.duration && !stop._mp3Failed) return stop.duration;
     return estimateSeconds(this.textOf(stop));
   };
+  AudioGuide.prototype.usesMp3 = function (stop) { return !!stop.audio && !stop._mp3Failed; };
 
   AudioGuide.prototype._activate = function (id) {
     if (this.currentId === id) return;
@@ -283,14 +285,34 @@
     if (this.currentId !== null) this.onUpdate(this.currentId, { state: "idle", fraction: 0, elapsed: 0, total: this.estimate(this.find(this.currentId)) / this.rate });
     var stop = this.find(id);
     this.currentId = id;
-    this.engine = stop.audio ? this.mp3 : this.tts;
+    this.engine = this.usesMp3(stop) ? this.mp3 : this.tts;
     var last = { state: "idle", fraction: 0, elapsed: 0, total: 0 };
     this.engine.bind({
-      onState: function (s) { if (self.currentId !== id) return; last.state = s; self.onUpdate(id, last); },
+      onState: function (s) {
+        if (self.currentId !== id) return;
+        // MP3를 못 불러오면(오프라인 등) 다음 재생부터 TTS로 읽는다
+        if (s === "error" && self.engine.kind === "mp3" && self.tts.supported) {
+          stop._mp3Failed = true;
+          self.engine.stop();
+          self.currentId = null; self.engine = null;
+          self._activate(id);
+          last.state = "error"; self.onUpdate(id, last);
+          return;
+        }
+        last.state = s; self.onUpdate(id, last);
+      },
       onProgress: function (p) { if (self.currentId !== id) return; last.fraction = p.fraction; last.elapsed = p.elapsed; last.total = p.total; self.onUpdate(id, last); }
     });
     this.engine.setRate(this.rate);
-    this.engine.load(stop.audio || this.textOf(stop));
+    this.engine.load(this.usesMp3(stop) ? stop.audio : this.textOf(stop));
+    if ("mediaSession" in navigator && window.MediaMetadata) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: stop.id + ". " + stop.ko, artist: "세비야 오디오 가이드", album: stop.es,
+          artwork: [{ src: stop.img, sizes: "960x600", type: "image/jpeg" }]
+        });
+      } catch (e) {}
+    }
   };
 
   AudioGuide.prototype.toggle = function (id) {

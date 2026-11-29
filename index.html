@@ -238,12 +238,13 @@
   <section class="panel" aria-labelledby="tip-h">
     <h2 id="tip-h">들으시기 전에</h2>
     <ul class="tips">
-      <li>아이폰 옆면의 <b>무음 스위치</b>를 꺼 주세요. 무음 모드에서는 소리가 안 날 수 있어요.</li>
-      <li>듣는 동안 <b>화면을 켜 두세요.</b> 화면이 꺼지거나 다른 앱으로 가면 음성이 멈춥니다. 다시 재생을 누르면 이어서 들려 드려요.</li>
-      <li>음성이 어색하면 아래에서 다른 목소리를 골라 보세요. 아이폰 설정 › 손쉬운 사용 › 읽기 및 말하기 › 음성 › 한국어에서 '향상된' 음성을 내려받으면 더 자연스러워집니다.</li>
+      <li>장소에 도착하면 <b>큰 재생 버튼</b>을 눌러 주세요. 처음 누를 때 1~2초 정도 불러오는 시간이 있어요.</li>
+      <li>음성 파일이라 <b>화면이 꺼져도</b> 계속 들려요. 이어폰으로 들으시면 더 좋아요.</li>
+      <li>소리가 안 나면 아이폰 옆면 버튼으로 <b>볼륨</b>을 올려 주세요.</li>
+      <li>인터넷이 끊겨 음성 파일을 못 불러오면, 다시 누를 때 아이폰 기본 음성으로 읽어 드려요.</li>
     </ul>
     <div class="voice-row" id="voice-row" hidden>
-      <label for="voice">목소리 선택</label>
+      <label for="voice">아이폰 기본 음성 선택 (음성 파일을 못 불러올 때 사용)</label>
       <select id="voice"></select>
     </div>
     <div class="warn" id="tts-warn">이 브라우저에서는 음성 재생이 지원되지 않아요. 각 장소의 <b>대본 보기</b>를 눌러 읽어 주세요. 아이폰은 Safari로 열면 음성으로 들을 수 있습니다.</div>
@@ -316,8 +317,8 @@
   </article>
 </template>
 
-<script src="guide-data.js"></script>
-<script src="audio-player.js"></script>
+<script src="guide-data.js?v=2"></script>
+<script src="audio-player.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -393,7 +394,7 @@
     $(".es-name", node).textContent = s.es;
     $(".tagline", node).textContent = s.tagline;
     var est = guide.estimate(s);
-    $(".meta", node).textContent = "🎧 " + fmtLong(est) + " (1배속 기준)";
+    $(".meta", node).textContent = "🎧 " + fmtLong(est);
     $(".map", node).href = placeUrl(s.mapQuery);
 
     var script = $(".script", node);
@@ -508,7 +509,7 @@
   $("#mini-play").addEventListener("click", function () { if (guide.currentId) guide.toggle(guide.currentId); });
 
   /* ---- 음성 지원 / 목소리 선택 ---- */
-  if (!guide.tts.supported) {
+  if (!guide.tts.supported && !stops.every(function (s) { return guide.usesMp3(s); })) {
     $("#tts-warn").classList.add("show");
   } else {
     guide.tts.onVoices(function (voices, current) {
@@ -521,7 +522,7 @@
         if (current && v.voiceURI === current.voiceURI) o.selected = true;
         sel.appendChild(o);
       });
-      $("#voice-row").hidden = voices.length < 2;
+      $("#voice-row").hidden = voices.length < 2 || stops.every(function (s) { return guide.usesMp3(s); });
     });
     $("#voice").addEventListener("change", function (e) { guide.tts.setVoice(e.target.value); });
   }
